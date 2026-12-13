@@ -182,7 +182,8 @@ def test_scores_match_tantivy(tmp_path):
     tw.commit()
     index.reload()
     s = Searcher(Reader(tmp_path))
-    for q in ["w0", "w0 w1 w33", '"w0 w1"', '"w2 w0 w1"', "+w3 w0", "w2 w5 -w1", "w59"]:
+    for q in ["w0", "w0 w1 w33", '"w0 w1"', '"w2 w0 w1"', "+w3 w0", "w2 w5 -w1", "w59",
+              "w0 w0 w1"]:
         ours = [x[0] for x in s.rank(parse(q), 20)]
         tq = index.parse_query(q, ["title", "body"], field_boosts={"title": 2.0, "body": 1.0})
         theirs = [x[0] for x in index.searcher().search(tq, 20).hits]
@@ -293,6 +294,18 @@ def test_bad_manifest(tmp_path, manifest):
     (tmp_path / "manifest.json").write_text(manifest)
     with pytest.raises(CorruptIndex):
         Reader(tmp_path)
+
+
+def test_manifest_cannot_name_files_outside_the_index(tmp_path):
+    with Writer(tmp_path / "a") as w:
+        w.add("http://a/", "", "private")
+        w.commit()
+    name = next((tmp_path / "a").glob("*.qry")).name
+    (tmp_path / "b").mkdir()
+    (tmp_path / "b" / "manifest.json").write_text(json.dumps(
+        {"version": 1, "next": 2, "segments": [{"name": f"../a/{name}", "deleted": []}]}))
+    with pytest.raises(CorruptIndex):
+        Reader(tmp_path / "b")
 
 
 def test_reader_keeps_its_view_during_a_merge(tmp_path):

@@ -75,7 +75,10 @@ class Page:
             self.links.append(url)
 
     def _start(self, tag, attrs):
-        if tag in SKIP or tag in BOILERPLATE:
+        if (tag in SKIP or tag in BOILERPLATE
+                or tag in ("div", "ul") and attrs.get("role") in ("navigation", "search")
+                # count the <div>s inside, to know which </div> ends it
+                or self._skip and tag == self._skip[-1]):
             if len(self._skip) < 100:
                 self._skip.append(tag)
         elif tag not in INLINE:
@@ -136,5 +139,6 @@ def _line(parts):
 
 
 def _tidy(text):
-    lines = (" ".join(line.split()) for line in text.split("\n"))
+    # documentation sites put a ¶ to link to next to every heading
+    lines = (" ".join(line.split()) for line in text.replace("\u00b6", "").split("\n"))
     return "\n".join(line for line in lines if line)

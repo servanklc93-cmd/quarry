@@ -1,6 +1,7 @@
 import socket
 import threading
 import time
+import tracemalloc
 
 import pytest
 
@@ -68,8 +69,12 @@ def test_plain(site):
 
 def test_gzip_bomb(site, bomb):
     site.pages["/"] = (200, {"Content-Encoding": "gzip"}, bomb)
+    tracemalloc.start()
     r = get(site, max_body=1000)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
     assert r.body == bytes(1000) and r.truncated
+    assert peak < 5_000_000
 
 
 def test_unknown_encoding(site):

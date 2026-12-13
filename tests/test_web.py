@@ -62,6 +62,11 @@ def test_page():
     assert "hidden" not in p.text and "Menu" not in p.text
 
 
+def test_menus_marked_by_role():
+    p = Page("http://x/", '<div role=navigation><div>menu</div> <a href=/a>more</a></div><h2>T¶</h2>')
+    assert p.text == "T" and p.links == ["http://x/a"]
+
+
 def test_unclosed_and_misnested_tags():
     assert Page("http://x/", "<p>a<nav>b</div>c</nav>d").text == "a\nd"
     assert Page("http://x/", "<svg/>a</script>b").text == "a\nb"

@@ -142,6 +142,9 @@ def test_snippet():
     joined = "".join(t for t, _ in pieces)
     assert ("rare", True) in pieces and ("common", True) in pieces
     assert len(joined) < 300 and joined.startswith("…") and joined.endswith("…")
+    # words counted for a window are inside what is shown
+    text = "x " * 60 + "event" + " y" * 85 + " event loop" + " z" * 200
+    assert ("loop", True) in snippet(text, {"event": 1.0, "loop": 1.0})
     assert snippet("short", {}) == [("short", False)]
     assert snippet("", {"a": 1}) == []
 

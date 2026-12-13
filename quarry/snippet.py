@@ -5,6 +5,7 @@ import re
 from .text import term, words
 
 LENGTH = 240   # characters
+LEAD = 60      # of these, at most so many before the first match
 
 
 def snippet(text, terms, length=LENGTH):
@@ -25,7 +26,7 @@ def snippet(text, terms, length=LENGTH):
     lo = 0
     for hi, (_, end, t) in enumerate(hits):
         inside[t] = inside.get(t, 0) + 1
-        while end - hits[lo][0] > length and lo < hi:
+        while end - hits[lo][0] > length - LEAD and lo < hi:
             old = hits[lo][2]
             inside[old] -= 1
             if not inside[old]:
@@ -37,7 +38,7 @@ def snippet(text, terms, length=LENGTH):
 
     # some words before the first match, from the start of a sentence if one is near
     first = hits[best][0]
-    start = max(0, first - 60)
+    start = max(0, first - LEAD)
     if start:
         m = list(re.finditer(r"[.!?]\s+|\n", text[start:first]))
         if m:
