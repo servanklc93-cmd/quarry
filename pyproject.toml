@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quarry"
+version = "0.1.0"
+description = "A web crawler and BM25 search engine in pure Python: an on-disk inverted index, phrase search, spelling suggestions and a search page"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "tantivy>=0.22", "snowballstemmer>=3", "protego>=0.4"]
+
+[project.scripts]
+quarry = "quarry.cli:main"
+
+[tool.setuptools]
+packages = ["quarry"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
