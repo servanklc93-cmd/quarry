@@ -68,8 +68,8 @@ def test_parameters_that_look_like_entities():
     "a=", "/", "\n", "<a x='&", "&a", "--", "<title></title", "<script></script ", "9"])
 def test_hostile_html_is_linear(piece):
     """html.parser in Python 3.12.7 needs minutes for some of these."""
-    start = time.perf_counter()
+    start = time.process_time()
     Page("http://x/", piece * (1_000_000 // len(piece)))
     Page("http://x/", "<a " + piece * (1_000_000 // len(piece)))
     Page("http://x/", "&#" + piece * (1_000_000 // len(piece)) + "<p>")
-    assert time.perf_counter() - start < 10
+    assert time.process_time() - start < 10

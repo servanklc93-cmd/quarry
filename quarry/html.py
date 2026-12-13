@@ -57,7 +57,7 @@ class Page:
         self._text, self._title, self._h1 = [], [], []
         self._skip = []      # open elements whose text is dropped
         self._in_title = self._in_h1 = False
-        self._seen = set()
+        self._hrefs, self._seen = set(), set()   # links as written, and resolved
         for kind, value, attrs in tokenize(html):
             if kind == "text":
                 self._data(value)
@@ -69,8 +69,11 @@ class Page:
         self.title = (_line(self._title) or _line(self._h1))[:300]
 
     def _link(self, href):
+        if href in self._hrefs or len(self.links) >= MAX_LINKS:
+            return
+        self._hrefs.add(href)
         url = join(self.base, href)
-        if url and url not in self._seen and len(self.links) < MAX_LINKS:
+        if url and url not in self._seen:
             self._seen.add(url)
             self.links.append(url)
 
