@@ -65,10 +65,10 @@ def _has_vowel(w):
 def stem(w):
     if len(w) <= 2:
         return w
-    if w[0] == "'":
-        w = w[1:]
     if w in EXCEPTIONS:
         return EXCEPTIONS[w]
+    if w[0] == "'":
+        w = w[1:]
 
     # a y that acts as a consonant is written Y
     if "y" in w:

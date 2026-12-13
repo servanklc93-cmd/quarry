@@ -12,7 +12,7 @@ license = { text = "MIT" }
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "tantivy>=0.22", "snowballstemmer>=3", "protego>=0.4"]
+dev = ["pytest>=8", "tantivy>=0.22", "snowballstemmer>=3", "protego>=0.4", "html5lib>=1.1"]
 
 [project.scripts]
 quarry = "quarry.cli:main"
