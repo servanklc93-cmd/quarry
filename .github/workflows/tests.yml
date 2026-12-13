@@ -1,0 +1,32 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]" pyflakes
+      - run: python -m pyflakes quarry tests bench
+      - run: pytest -q
+      - name: crawl a real site
+        run: |
+          quarry crawl https://example.com/ -n 3
+          quarry search example domain | tee out.txt
+          grep -q https://example.com/ out.txt
+          quarry check
